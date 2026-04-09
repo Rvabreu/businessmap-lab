@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Erro - Businessmap Lab{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div class="error-container">
+        <h1 class="error-code">{{ error_code }}</h1>
+        <h2 class="error-message">{{ error_message }}</h2>
+        <p class="error-description">
+            {% if error_code == 404 %}
+                A página que você está procurando não foi encontrada.
+            {% elif error_code == 500 %}
+                Ocorreu um erro interno no servidor. Por favor, tente novamente mais tarde.
+            {% else %}
+                Ocorreu um erro inesperado.
+            {% endif %}
+        </p>
+        <a href="/" class="btn btn-primary">Voltar ao Dashboard</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,2859 @@
+{% extends "base.html" %}
+
+{% block title %}Normalizar Projeto Arquivado - Businessmap Lab{% endblock %}
+
+{% block content %}
+<div class="automation-container">
+    <!-- Etapa 1: Seleção de Workspace -->
+    <div class="automation-step" id="step1">
+        <div class="step-header">
+            <h2>⚙️ Automações Úteis</h2>
+            <p class="step-subtitle">Etapa 1 de 2: Selecionar Workspace</p>
+        </div>
+        
+        <div class="step-content">
+            <div class="form-group">
+                <label for="workspaceSearch">Workspace de Origem</label>
+                <div class="workspace-search-wrapper">
+                    <input
+                        type="text"
+                        id="workspaceSearch"
+                        class="form-control"
+                        placeholder="Digite para buscar um workspace..."
+                        autocomplete="off"
+                    >
+                    <div id="workspaceDropdown" class="workspace-dropdown hidden"></div>
+                </div>
+                <input type="hidden" id="workspaceSelect" value="">
+            </div>
+            <button class="btn btn-primary" onclick="analyzeWorkspace()">📈 Analisar Workspace</button>
+            <div id="step1Status" class="status-message"></div>
+        </div>
+    </div>
+
+    <!-- Etapa 2: Operações com Abas -->
+    <div class="automation-step hidden" id="step2">
+        <div class="step-header">
+            <h2>🔄 Operações</h2>
+            <p class="step-subtitle">Etapa 2 de 2: Selecione as operações desejadas</p>
+            <div class="workspace-name-display">
+                <strong>Workspace:</strong> <span id="step2WorkspaceName">-</span>
+            </div>
+        </div>
+        
+        <div class="step-content">
+            <!-- Navegação de Abas -->
+            <div class="tabs-navigation">
+                <button class="tab-button active" onclick="switchTab('tab-volumetria')" data-tab="tab-volumetria">📊 Volumetria</button>
+                <button class="tab-button" onclick="switchTab('tab-normalizar')" data-tab="tab-normalizar">🔄 Normalizar</button>
+                <button class="tab-button" onclick="switchTab('tab-renomear')" data-tab="tab-renomear" disabled title="Em desenvolvimento">✏️ Renomear</button>
+                <button class="tab-button" onclick="switchTab('tab-mover')" data-tab="tab-mover" disabled title="Em desenvolvimento">📦 Mover</button>
+                <button class="tab-button" onclick="switchTab('tab-managers')" data-tab="tab-managers" disabled title="Em desenvolvimento">👥 Managers</button>
+            </div>
+
+            <!-- ABA 1: Volumetria -->
+            <div class="tab-content active" id="tab-volumetria">
+                <div class="tab-header">
+                    <h3>📊 Volumetria e Estatísticas</h3>
+                    <p>Visualize os dados principais do workspace</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total de Boards</div>
+                        <div class="stat-value" id="totalBoards">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total de Cards</div>
+                        <div class="stat-value" id="totalCards">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Boards Vazios</div>
+                        <div class="stat-value" id="emptyBoards">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Boards com Itens</div>
+                        <div class="stat-value" id="boardsWithItems">-</div>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--primary);">📋 Boards Encontrados</h4>
+                <div class="table-container">
+                    <table class="boards-table">
+                        <thead>
+                            <tr>
+                                <th>Nome do Board</th>
+                                <th>Volumetria</th>
+                                <th>Tipos de Cards</th>
+                            </tr>
+                        </thead>
+                        <tbody id="boardsTableBody">
+                            <tr>
+                                <td colspan="3" style="text-align: center; padding: 2rem;">Carregando boards...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ABA 2: Normalizar Tipos -->
+            <div class="tab-content hidden" id="tab-normalizar">
+                <div class="tab-header">
+                    <h3>🔄 Normalizar Tipos de Cards</h3>
+                    <p>Revise e normalize os tipos de cards encontrados</p>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                    <div></div>
+                    <button class="btn btn-secondary" onclick="reloadCardTypesTable()" style="font-size: 0.9rem; padding: 0.5rem 1rem;">🔄 Recarregar Tabela</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="types-table">
+                        <thead>
+                            <tr>
+                                <th>Tipo Atual</th>
+                                <th>Tipo Normalizado</th>
+                                <th>Quantidade</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="typesTableBody">
+                            <tr>
+                                <td colspan="4" style="text-align: center; padding: 2rem;">Carregando tipos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="typesTableWarning" class="types-table-warning hidden" style="margin-top: 1rem; padding: 1rem; background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; color: #856404;">
+                    ⚠️ Atenção: Existem tipos de cards que precisam de mapeamento. Por favor, atualize o arquivo de configuração e recarregue a tabela antes de continuar.
+                </div>
+                <div id="apiDebugSection" class="api-debug-section hidden" style="margin-top: 1.5rem; padding: 1rem; background-color: #f5f5f5; border-radius: 8px; border: 1px solid #ddd;">
+                    <details style="cursor: pointer;">
+                        <summary style="font-weight: 600; color: #333; margin-bottom: 0.5rem;">📋 Ver JSONs e Endpoints que serão enviados</summary>
+                        <div id="apiDebugContent" style="margin-top: 1rem; font-size: 0.9rem; color: #666;"></div>
+                    </details>
+                </div>
+
+                <div class="tab-actions">
+                    <button class="btn btn-primary" onclick="executeNormalizeTypes()">▶️ Executar Normalização</button>
+                </div>
+            </div>
+
+            <!-- ABA 3: Renomear Boards -->
+            <div class="tab-content hidden" id="tab-renomear">
+                <div class="tab-header">
+                    <h3>✏️ Renomear Boards</h3>
+                    <p>Configure o prefixo e visualize como os boards serão renomeados</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="boardPrefix">Prefixo para Renomear Boards</label>
+                    <input type="text" id="boardPrefix" placeholder="Ex.: [JIRA Archive][Project Name]" value="[JIRA Archive][Project Name]">
+                    <small style="color: var(--gray); display: block; margin-top: 0.5rem;">O prefixo será adicionado ao início do nome de cada board</small>
+                </div>
+
+                <h4 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--primary);">Preview de Renomeação</h4>
+                <div class="table-container">
+                    <table class="boards-table">
+                        <thead>
+                            <tr>
+                                <th>Nome Atual</th>
+                                <th>Novo Nome</th>
+                            </tr>
+                        </thead>
+                        <tbody id="renamePreviewTableBody">
+                            <tr>
+                                <td colspan="2" style="text-align: center; padding: 2rem;">Carregando preview...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="tab-actions">
+                    <button class="btn btn-primary" onclick="executeRenameBoards()">▶️ Executar Renomeação</button>
+                </div>
+            </div>
+
+            <!-- ABA 4: Mover Boards -->
+            <div class="tab-content hidden" id="tab-mover">
+                <div class="tab-header">
+                    <h3>📦 Mover Boards</h3>
+                    <p>Selecione o workspace de destino e revise os boards a serem movidos</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="workspaceSearch2">Workspace de Destino</label>
+                    <div class="workspace-search-wrapper">
+                        <input
+                            type="text"
+                            id="workspaceSearch2"
+                            class="form-control"
+                            placeholder="Digite para buscar um workspace..."
+                            autocomplete="off"
+                        >
+                        <div id="workspaceDropdown2" class="workspace-dropdown hidden"></div>
+                    </div>
+                    <input type="hidden" id="workspaceSelect2" value="">
+                    <small style="color: var(--gray); display: block; margin-top: 0.5rem;">Selecione o workspace onde os boards serão movidos</small>
+                </div>
+
+                <h4 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--primary);">Boards a Mover</h4>
+                <div class="table-container">
+                    <table class="boards-table">
+                        <thead>
+                            <tr>
+                                <th>Nome do Board</th>
+                                <th>Quantidade de Cards</th>
+                            </tr>
+                        </thead>
+                        <tbody id="movePreviewTableBody">
+                            <tr>
+                                <td colspan="2" style="text-align: center; padding: 2rem;">Carregando boards...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="tab-actions">
+                    <button class="btn btn-primary" onclick="executeMoveBoards()">▶️ Executar Movimentação</button>
+                </div>
+            </div>
+
+            <!-- ABA 5: Workspace Managers -->
+            <div class="tab-content hidden" id="tab-managers">
+                <div class="tab-header">
+                    <h3>👥 Adicionar Workspace Managers</h3>
+                    <p>Configure os managers que terão acesso ao workspace de destino</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="managersInput">Workspace Managers (E-mails)</label>
+                    <div class="managers-input-wrapper">
+                        <input type="email" id="managerEmail" placeholder="Digite um e-mail e pressione Enter" />
+                        <button type="button" class="btn btn-secondary" onclick="addManager()">Adicionar</button>
+                    </div>
+                    <div id="managersList" class="managers-list"></div>
+                </div>
+
+                <div class="tab-actions">
+                    <button class="btn btn-primary" onclick="executeAddManagers()">▶️ Executar Adição de Managers</button>
+                </div>
+            </div>
+
+            <!-- Ações Gerais -->
+            <div class="step-actions">
+                <button class="btn btn-secondary" onclick="goToStep(1)">← Voltar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Etapa 3: Configuração -->
+    <div class="automation-step hidden" id="step3">
+        <div class="step-header">
+            <h2>⚙️ Configuração</h2>
+            <p class="step-subtitle">Etapa 3 de 4: Configurar automação</p>
+        </div>
+        
+        <div class="step-content">
+            <div class="form-group">
+                <label for="workspaceSearch2">Workspace de Destino</label>
+                <div class="workspace-search-wrapper">
+                    <input
+                        type="text"
+                        id="workspaceSearch2"
+                        class="form-control"
+                        placeholder="Digite para buscar um workspace..."
+                        autocomplete="off"
+                    >
+                    <div id="workspaceDropdown2" class="workspace-dropdown hidden"></div>
+                </div>
+                <input type="hidden" id="workspaceSelect2" value="">
+                <small style="color: var(--gray); display: block; margin-top: 0.5rem;">Selecione o workspace onde os boards serão movidos</small>
+            </div>
+
+            <div class="form-group">
+                <label for="boardPrefix">Prefixo para Renomear Boards</label>
+                <input type="text" id="boardPrefix" placeholder="Ex.: [JIRA Archive][Project Name]" value="[JIRA Archive][Project Name]">
+                <small style="color: var(--gray); display: block; margin-top: 0.5rem;">O prefixo será adicionado ao início do nome de cada board movido</small>
+            </div>
+
+            <div class="form-group">
+                <label for="managersInput">Workspace Managers (E-mails)</label>
+                <div class="managers-input-wrapper">
+                    <input type="email" id="managerEmail" placeholder="Digite um e-mail e pressione Enter" />
+                    <button type="button" class="btn btn-secondary" onclick="addManager()">Adicionar</button>
+                </div>
+                <div id="managersList" class="managers-list"></div>
+            </div>
+
+            <div class="step-actions">
+                <button class="btn btn-secondary" onclick="goToStep(2)">← Voltar</button>
+                <button class="btn btn-primary" onclick="generatePreview()">📋 Gerar Resumo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Etapa 4: Resumo e Execução -->
+    <div class="automation-step hidden" id="step4">
+        <div class="step-header">
+            <h2>📋 Resumo das Operações</h2>
+            <p class="step-subtitle">Etapa 4 de 4: Revisar e executar</p>
+        </div>
+        
+        <div class="step-content">
+            <div id="previewContent" class="preview-content">
+                <!-- Será preenchido dinamicamente -->
+            </div>
+
+            <div id="executionStatus" class="status-message"></div>
+
+            <div class="step-actions">
+                <button class="btn btn-secondary" onclick="goToStep(3)">← Voltar</button>
+                <button class="btn btn-accent" id="executeBtn" onclick="executeAutomation()">▶️ Executar Automação</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Etapa 5: Resultado -->
+    <div class="automation-step hidden" id="step5">
+        <div class="step-header">
+            <h2>✅ Automação Concluída</h2>
+            <p class="step-subtitle">Resultado da execução</p>
+        </div>
+        
+        <div class="step-content">
+            <div id="resultContent" class="result-content">
+                <!-- Será preenchido dinamicamente -->
+            </div>
+
+            <div class="step-actions">
+                <a href="/" class="btn btn-primary">← Voltar ao Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// State management
+let automationState = {
+    workspaceId: null,
+    workspaceId2: null,
+    workspaceData: null,
+    cardTypes: null,
+    boardPrefix: '[JIRA Archive][Project Name]',
+    managers: [],
+    preview: null,
+    hasCardTypeErrors: false,
+    currentTab: 'tab-volumetria',
+    // Store the exact normalizations that will be executed
+    normalizations: [],
+    // Store the exact boards that will be renamed
+    boardsToRename: [],
+    // Store the exact boards that will be moved
+    boardsToMove: [],
+    // Store the EXACT JSON string that will be sent to API (serialized once)
+    normalizationsJsonString: null
+};
+
+// State for workspaces
+let allWorkspaces = [];
+
+// Load workspaces on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadWorkspaces();
+    setupWorkspaceSearch();
+    setupWorkspaceSearch2();
+    setupTabNavigation();
+});
+
+// Switch between tabs
+function switchTab(tabId) {
+    // Hide all tabs
+    const tabs = document.querySelectorAll('.tab-content');
+    tabs.forEach(tab => tab.classList.add('hidden'));
+    
+    // Remove active class from all buttons
+    const buttons = document.querySelectorAll('.tab-button');
+    buttons.forEach(btn => btn.classList.remove('active'));
+    
+    // Show selected tab
+    const selectedTab = document.getElementById(tabId);
+    if (selectedTab) {
+        selectedTab.classList.remove('hidden');
+    }
+    
+    // Add active class to clicked button
+    const clickedButton = document.querySelector(`[data-tab="${tabId}"]`);
+    if (clickedButton) {
+        clickedButton.classList.add('active');
+    }
+    
+    // Update state
+    automationState.currentTab = tabId;
+    
+    // Update preview tables when switching tabs
+    if (tabId === 'tab-renomear') {
+        updateRenamePreview();
+    } else if (tabId === 'tab-mover') {
+        updateMovePreview();
+    }
+}
+
+// Setup tab navigation
+function setupTabNavigation() {
+    const tabButtons = document.querySelectorAll('.tab-button');
+    tabButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const tabId = this.getAttribute('data-tab');
+            switchTab(tabId);
+        });
+    });
+}
+
+// Update rename preview
+function updateRenamePreview() {
+    const prefix = document.getElementById('boardPrefix').value || '[JIRA Archive][Project Name]';
+    const boards = automationState.workspaceData?.boards || [];
+    const tbody = document.getElementById('renamePreviewTableBody');
+    
+    tbody.innerHTML = '';
+    
+    if (boards.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="2" style="text-align: center; padding: 2rem;">Nenhum board encontrado</td></tr>';
+        return;
+    }
+    
+    boards.forEach(board => {
+        const row = document.createElement('tr');
+        const newName = `${prefix} ${board.name}`;
+        row.innerHTML = `
+            <td><strong>${board.name}</strong></td>
+            <td><strong>${newName}</strong></td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+// Update move preview
+function updateMovePreview() {
+    const boards = automationState.workspaceData?.boards || [];
+    const tbody = document.getElementById('movePreviewTableBody');
+    
+    tbody.innerHTML = '';
+    
+    if (boards.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="2" style="text-align: center; padding: 2rem;">Nenhum board encontrado</td></tr>';
+        return;
+    }
+    
+    boards.forEach(board => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td><strong>${board.name}</strong></td>
+            <td><span class="volumetry-badge">${board.card_count}</span></td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+// Execute operation functions
+async function executeNormalizeTypes() {
+    const button = event.target;
+    
+    try {
+        // Use the EXACT JSON string that was displayed in the debug section
+        // This is the SAME JSON that was shown on screen - NO reconstruction
+        if (!automationState.normalizationsJsonString) {
+            alert('Erro: JSON de normalização não disponível. Por favor, recarregue a tabela de tipos.');
+            return;
+        }
+        
+        const payload = JSON.parse(automationState.normalizationsJsonString);
+        const normalizations = payload.normalizations;
+        const apiCalls = payload.api_calls || [];
+        
+        // Show confirmation with the EXACT data that will be sent
+        const totalCards = normalizations.reduce((sum, n) => sum + n.count, 0);
+        const confirmMsg = `⚠️ CONFIRMAÇÃO DE EXECUÇÃO\n\nSerá normalizado ${normalizations.length} tipo(s) de card(s) afetando ${totalCards} card(s).\n\n${normalizations.map(n => `• ${n.from} → ${n.to} (${n.count} cards)`).join('\n')}\n\n✅ GARANTIA DE TRANSPARÊNCIA:\n• ${apiCalls.length} chamadas de API serão executadas\n• Exatamente como exibido em "Ver JSONs e Endpoints"\n• Nenhuma reconstrução ou modificação\n\nDeseja continuar?`;
+        if (!confirm(confirmMsg)) {
+            return;
+        }
+        
+        // Update button state
+        button.disabled = true;
+        button.textContent = '⏳ Executando...';
+        
+        // Create execution logs display - LARGE TERMINAL STYLE
+        const logsContainer = document.createElement('div');
+        logsContainer.id = 'executionLogsContainer';
+        logsContainer.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 900px;
+            max-height: 600px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: 2px solid #444;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow: hidden;
+            z-index: 10000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+        `;
+        
+        const logsHeader = document.createElement('div');
+        logsHeader.style.cssText = `
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #555;
+            color: #888;
+            font-size: 0.85rem;
+            font-weight: bold;
+        `;
+        logsHeader.innerHTML = `
+            <span>📋 Logs de Execução</span>
+            <button onclick="document.getElementById('executionLogsContainer').remove()" style="background: none; border: none; color: #888; cursor: pointer; font-size: 1.2rem; padding: 0; line-height: 1;">✕</button>
+        `;
+        logsContainer.appendChild(logsHeader);
+        
+        const logsContent = document.createElement('div');
+        logsContent.id = 'executionLogsContent';
+        logsContent.style.cssText = `
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            word-break: break-all;
+        `;
+        logsContainer.appendChild(logsContent);
+        document.body.appendChild(logsContainer);
+        
+        function addLog(message, level = 'info') {
+            const logLine = document.createElement('div');
+            logLine.style.cssText = `
+                padding: 6px 0;
+                border-bottom: 1px solid #2a2a2a;
+                white-space: pre-wrap;
+                word-wrap: break-word;
+                word-break: break-all;
+            `;
+            
+            let color = '#d4d4d4';
+            let prefix = '▶ ';
+            if (level === 'error') {
+                color = '#f48771';
+                prefix = '✗ ';
+            } else if (level === 'warning') {
+                color = '#dcdcaa';
+                prefix = '⚠ ';
+            } else if (level === 'success') {
+                color = '#6a9955';
+                prefix = '✓ ';
+            }
+            
+            logLine.innerHTML = `<span style="color: ${color}; white-space: pre-wrap;">${prefix}${message}</span>`;
+            logsContent.appendChild(logLine);
+            logsContent.scrollTop = logsContent.scrollHeight;
+        }
+        
+        addLog('Iniciando execução...', 'info');
+        
+        // Send the EXACT JSON string that was displayed (no reconstruction)
+        // The payload includes api_calls for transparent execution
+        const response = await fetch('/api/automation/normalize-types', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: automationState.normalizationsJsonString
+        });
+        
+        let data;
+        try {
+            data = await response.json();
+        } catch (parseError) {
+            console.error('Erro ao fazer parse do JSON:', parseError);
+            addLog(`Erro ao fazer parse da resposta: ${parseError.message}`, 'error');
+            throw new Error(`Erro ao fazer parse da resposta: ${parseError.message}`);
+        }
+        
+        // Display execution logs from backend (even if there was an error)
+        if (data.data && data.data.execution_logs && Array.isArray(data.data.execution_logs)) {
+            data.data.execution_logs.forEach(log => {
+                addLog(log.message, log.level);
+            });
+        }
+        
+        // Check HTTP response status
+        if (!response.ok) {
+            const errorMsg = data.error || `HTTP ${response.status}: ${response.statusText}`;
+            addLog(errorMsg, 'error');
+            throw new Error(errorMsg);
+        }
+        
+        if (data.success) {
+            console.log('[DEBUG] Setting button to "✅ Executado"');
+            button.textContent = '✅ Executado';
+            button.disabled = true;  // Disable button after successful execution
+            console.log('[DEBUG] Button text:', button.textContent);
+            console.log('[DEBUG] Button disabled:', button.disabled);
+            
+            // Show success message with details
+            const details = data.data;
+            let message = `✅ Normalização concluída com sucesso!\n\n`;
+            message += `Operações realizadas:\n`;
+            message += `• Chamadas de API executadas: ${details.api_calls_executed || 0}\n`;
+            message += `• Chamadas bem-sucedidas: ${details.api_calls_successful || 0}\n`;
+            message += `• Cards normalizados: ${details.cards_updated || 0}\n`;
+            message += `• Tipos processados: ${normalizations.length}\n`;
+            if (details.errors && details.errors.length > 0) {
+                message += `• Erros: ${details.errors.length}`;
+            }
+            
+            addLog('Execução concluída com sucesso!', 'success');
+            alert(message);
+            
+            // DO NOT reload the card types table - it will reset the button!
+            // reloadCardTypesTable();
+            
+            console.log('Normalização concluída:', data.data);
+        } else {
+            // If not successful, get error details
+            let errorMsg = data.error || data.message || 'Erro desconhecido';
+            
+            // If there are execution logs with errors, use the last error log
+            if (data.data && data.data.execution_logs && Array.isArray(data.data.execution_logs)) {
+                const errorLogs = data.data.execution_logs.filter(log => log.level === 'error');
+                if (errorLogs.length > 0) {
+                    errorMsg = errorLogs[errorLogs.length - 1].message;
+                }
+            }
+            
+            // If there are errors in data.data.errors, use the first one
+            if (data.data && data.data.errors && Array.isArray(data.data.errors) && data.data.errors.length > 0) {
+                errorMsg = data.data.errors[0];
+            }
+            
+            throw new Error(errorMsg);
+        }
+    } catch (error) {
+        console.error('Erro ao normalizar tipos:', error);
+        button.textContent = '❌ Erro - Tentar Novamente';
+        button.disabled = false;
+        
+        // Add error log
+        const logsContainer = document.getElementById('executionLogsContainer');
+        if (logsContainer) {
+            const logsContent = document.getElementById('executionLogsContent');
+            const logLine = document.createElement('div');
+            logLine.style.cssText = 'padding: 4px 0; border-bottom: 1px solid #333; color: #f48771;';
+            
+            // Get detailed error message
+            let errorMessage = error.message || 'Erro desconhecido';
+            if (error.response) {
+                errorMessage = `HTTP ${error.response.status}: ${error.response.statusText}`;
+            }
+            
+            logLine.innerHTML = `<span>✗ ${errorMessage}</span>`;
+            logsContent.appendChild(logLine);
+        }
+        
+        // Get detailed error message for alert
+        let detailedError = error.message || 'Erro desconhecido';
+        if (error.response) {
+            detailedError = `HTTP ${error.response.status}: ${error.response.statusText}`;
+        }
+        
+        alert('❌ Erro ao normalizar tipos:\n\n' + detailedError);
+    }
+}
+
+async function executeRenameBoards() {
+    const button = event.target;
+    
+    try {
+        // Get boards from workspace data
+        if (!automationState.workspaceData || !automationState.workspaceData.boards) {
+            alert('Erro: Dados do workspace não carregados');
+            return;
+        }
+        
+        const boards = automationState.workspaceData.boards;
+        const prefix = document.getElementById('boardPrefix').value || '[JIRA Archive][Project Name]';
+        
+        if (boards.length === 0) {
+            alert('✅ Nenhum board para renomear');
+            return;
+        }
+        
+        // Show confirmation
+        const confirmMsg = `Será renomear ${boards.length} board(s) com o prefixo:\n"${prefix}"\n\nDeseja continuar?`;
+        if (!confirm(confirmMsg)) {
+            return;
+        }
+        
+        // Update button state
+        button.disabled = true;
+        button.textContent = '⏳ Executando...';
+        
+        const response = await fetch('/api/automation/rename-boards', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                workspace_id: automationState.workspaceId,
+                boards: boards.map(b => ({
+                    board_id: b.id,
+                    current_name: b.name,
+                    new_name: `${prefix} ${b.name}`
+                }))
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            button.textContent = '✅ Executado';
+            
+            // Show success message with details
+            const details = data.data;
+            let message = `✅ Renomeação concluída com sucesso!\n\n`;
+            message += `Operações realizadas:\n`;
+            message += `• Boards renomeados: ${details.boards_renamed || 0}\n`;
+            message += `• Tempo de execução: ${details.execution_time || 'N/A'}`;
+            
+            alert(message);
+            console.log('Renomeação concluída:', data.data);
+        } else {
+            throw new Error(data.error || 'Erro desconhecido');
+        }
+    } catch (error) {
+        console.error('Erro ao renomear boards:', error);
+        button.textContent = '❌ Erro - Tentar Novamente';
+        button.disabled = false;
+        alert('❌ Erro ao renomear boards:\n\n' + error.message);
+    }
+}
+
+async function executeMoveBoards() {
+    const button = event.target;
+    
+    try {
+        // Get boards from workspace data
+        if (!automationState.workspaceData || !automationState.workspaceData.boards) {
+            alert('Erro: Dados do workspace não carregados');
+            return;
+        }
+        
+        // Get destination workspace
+        const workspaceId2 = document.getElementById('workspaceSelect2').value;
+        if (!workspaceId2) {
+            alert('Erro: Workspace de destino não selecionado');
+            return;
+        }
+        
+        const boards = automationState.workspaceData.boards;
+        
+        if (boards.length === 0) {
+            alert('✅ Nenhum board para mover');
+            return;
+        }
+        
+        // Get destination workspace name
+        const destWorkspace = allWorkspaces.find(ws => ws.id === workspaceId2);
+        const destName = destWorkspace ? destWorkspace.name : 'Workspace de Destino';
+        
+        // Show confirmation
+        const confirmMsg = `Será mover ${boards.length} board(s) para:\n"${destName}"\n\nDeseja continuar?`;
+        if (!confirm(confirmMsg)) {
+            return;
+        }
+        
+        // Update button state
+        button.disabled = true;
+        button.textContent = '⏳ Executando...';
+        
+        const response = await fetch('/api/automation/move-boards', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                workspace_id_from: automationState.workspaceId,
+                workspace_id_to: workspaceId2,
+                boards: boards.map(b => ({
+                    board_id: b.id,
+                    name: b.name
+                }))
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            button.textContent = '✅ Executado';
+            
+            // Show success message with details
+            const details = data.data;
+            let message = `✅ Movimentação concluída com sucesso!\n\n`;
+            message += `Operações realizadas:\n`;
+            message += `• Boards movidos: ${details.boards_moved || 0}\n`;
+            message += `• Tempo de execução: ${details.execution_time || 'N/A'}`;
+            
+            alert(message);
+            console.log('Movimentação concluída:', data.data);
+        } else {
+            throw new Error(data.error || 'Erro desconhecido');
+        }
+    } catch (error) {
+        console.error('Erro ao mover boards:', error);
+        button.textContent = '❌ Erro - Tentar Novamente';
+        button.disabled = false;
+        alert('❌ Erro ao mover boards:\n\n' + error.message);
+    }
+}
+
+async function executeAddManagers() {
+    const button = event.target;
+    
+    try {
+        // Get managers from state
+        const managers = automationState.managers;
+        
+        if (managers.length === 0) {
+            alert('✅ Nenhum manager para adicionar');
+            return;
+        }
+        
+        // Get destination workspace
+        const workspaceId2 = document.getElementById('workspaceSelect2').value;
+        if (!workspaceId2) {
+            alert('Erro: Workspace de destino não selecionado');
+            return;
+        }
+        
+        // Show confirmation
+        const confirmMsg = `Será adicionar ${managers.length} manager(s):\n${managers.join('\n')}\n\nDeseja continuar?`;
+        if (!confirm(confirmMsg)) {
+            return;
+        }
+        
+        // Update button state
+        button.disabled = true;
+        button.textContent = '⏳ Executando...';
+        
+        const response = await fetch('/api/automation/add-managers', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                workspace_id: workspaceId2,
+                managers: managers
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            button.textContent = '✅ Executado';
+            
+            // Show success message with details
+            const details = data.data;
+            let message = `✅ Adição de managers concluída com sucesso!\n\n`;
+            message += `Operações realizadas:\n`;
+            message += `• Managers adicionados: ${details.managers_added || 0}\n`;
+            message += `• Tempo de execução: ${details.execution_time || 'N/A'}`;
+            
+            alert(message);
+            console.log('Adição de managers concluída:', data.data);
+        } else {
+            throw new Error(data.error || 'Erro desconhecido');
+        }
+    } catch (error) {
+        console.error('Erro ao adicionar managers:', error);
+        button.textContent = '❌ Erro - Tentar Novamente';
+        button.disabled = false;
+        alert('❌ Erro ao adicionar managers:\n\n' + error.message);
+    }
+}
+
+// Load available workspaces
+async function loadWorkspaces() {
+    try {
+        const response = await fetch('/api/automation/workspaces');
+        const data = await response.json();
+        
+        if (data.success) {
+            allWorkspaces = data.data;
+        }
+    } catch (error) {
+        console.error('Error loading workspaces:', error);
+        showStatus('step1Status', 'Erro ao carregar workspaces', 'error');
+    }
+}
+
+// Setup workspace search functionality
+function setupWorkspaceSearch() {
+    const searchInput = document.getElementById('workspaceSearch');
+    const dropdown = document.getElementById('workspaceDropdown');
+    
+    searchInput.addEventListener('input', function() {
+        const query = this.value.toLowerCase().trim();
+        
+        if (query.length === 0) {
+            dropdown.classList.add('hidden');
+            return;
+        }
+        
+        // Filter workspaces
+        const filtered = allWorkspaces.filter(ws =>
+            ws.name.toLowerCase().includes(query)
+        );
+        
+        // Display results
+        if (filtered.length === 0) {
+            dropdown.innerHTML = '<div class="dropdown-item no-results">Nenhum workspace encontrado</div>';
+        } else {
+            dropdown.innerHTML = filtered.map(ws => `
+                <div class="dropdown-item" onclick="selectWorkspace('${ws.id}', '${ws.name.replace(/'/g, "\\'")}')">
+                    <div class="dropdown-item-name">${ws.name}</div>
+                    <div class="dropdown-item-id">ID: ${ws.id}</div>
+                </div>
+            `).join('');
+        }
+        
+        dropdown.classList.remove('hidden');
+    });
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        if (e.target !== searchInput && e.target !== dropdown) {
+            dropdown.classList.add('hidden');
+        }
+    });
+}
+
+// Select workspace from dropdown
+function selectWorkspace(id, name) {
+    document.getElementById('workspaceSearch').value = name;
+    document.getElementById('workspaceSelect').value = id;
+    document.getElementById('workspaceDropdown').classList.add('hidden');
+}
+
+// Setup workspace 2 search functionality
+function setupWorkspaceSearch2() {
+    const searchInput = document.getElementById('workspaceSearch2');
+    const dropdown = document.getElementById('workspaceDropdown2');
+    
+    searchInput.addEventListener('input', function() {
+        const query = this.value.toLowerCase().trim();
+        
+        if (query.length === 0) {
+            dropdown.classList.add('hidden');
+            return;
+        }
+        
+        // Filter workspaces
+        const filtered = allWorkspaces.filter(ws =>
+            ws.name.toLowerCase().includes(query)
+        );
+        
+        // Display results
+        if (filtered.length === 0) {
+            dropdown.innerHTML = '<div class="dropdown-item no-results">Nenhum workspace encontrado</div>';
+        } else {
+            dropdown.innerHTML = filtered.map(ws => `
+                <div class="dropdown-item" onclick="selectWorkspace2('${ws.id}', '${ws.name.replace(/'/g, "\\'")}')">
+                    <div class="dropdown-item-name">${ws.name}</div>
+                    <div class="dropdown-item-id">ID: ${ws.id}</div>
+                </div>
+            `).join('');
+        }
+        
+        dropdown.classList.remove('hidden');
+    });
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        if (e.target !== searchInput && e.target !== dropdown) {
+            dropdown.classList.add('hidden');
+        }
+    });
+}
+
+// Select workspace 2 from dropdown
+function selectWorkspace2(id, name) {
+    document.getElementById('workspaceSearch2').value = name;
+    document.getElementById('workspaceSelect2').value = id;
+    document.getElementById('workspaceDropdown2').classList.add('hidden');
+}
+
+// Analyze workspace with real-time status updates using Server-Sent Events
+function analyzeWorkspace() {
+    const workspaceId = document.getElementById('workspaceSelect').value;
+    
+    if (!workspaceId) {
+        showStatus('step1Status', 'Por favor, selecione um workspace', 'error');
+        return;
+    }
+
+    try {
+        // Create a container for status updates
+        const statusContainer = document.getElementById('step1Status');
+        statusContainer.innerHTML = `
+            <div class="status-updates-list"></div>
+            <div class="analysis-info-message">
+                <p>⏳ <strong>Analisando workspace...</strong></p>
+                <p>A página será atualizada automaticamente quando a análise for concluída.</p>
+            </div>
+        `;
+        statusContainer.className = 'status-message info';
+        
+        const updatesList = statusContainer.querySelector('.status-updates-list');
+        
+        // Function to add a status update to the list
+        function addStatusUpdate(message, progress) {
+            const updateItem = document.createElement('div');
+            updateItem.className = 'status-update-item';
+            
+            let html = `<div class="status-update-message">${message}</div>`;
+            if (progress !== undefined) {
+                html += `<div class="status-update-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progress}%"></div>
+                    </div>
+                    <span class="progress-text">${progress}%</span>
+                </div>`;
+            }
+            
+            updateItem.innerHTML = html;
+            updatesList.appendChild(updateItem);
+            
+            // Scroll to latest update
+            updatesList.scrollTop = updatesList.scrollHeight;
+        }
+        
+        // Connect to SSE endpoint
+        const eventSource = new EventSource('/api/automation/analyze-workspace', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ workspace_id: workspaceId })
+        });
+        
+        // Note: EventSource doesn't support POST with body, so we need to use fetch with streaming
+        // Let's use fetch with response streaming instead
+        
+        fetch('/api/automation/analyze-workspace', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ workspace_id: workspaceId })
+        }).then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+            
+            function read() {
+                reader.read().then(({ done, value }) => {
+                    if (done) {
+                        console.log('Stream completed');
+                        return;
+                    }
+                    
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split('\n');
+                    
+                    // Keep the last incomplete line in the buffer
+                    buffer = lines.pop() || '';
+                    
+                    lines.forEach(line => {
+                        if (line.startsWith('data: ')) {
+                            try {
+                                const data = JSON.parse(line.slice(6));
+                                console.log('Received data:', data);
+                                
+                                if (data.completed) {
+                                    // Analysis completed
+                                    automationState.workspaceId = workspaceId;
+                                    automationState.workspaceData = data.data;
+                                    
+                                    // Get workspace name from the selected workspace
+                                    const workspaceName = document.getElementById('workspaceSearch').value;
+                                    automationState.workspaceName = workspaceName;
+                                    
+                                    // Update statistics
+                                    document.getElementById('totalBoards').textContent = data.data.total_boards;
+                                    document.getElementById('totalCards').textContent = data.data.total_cards;
+                                    document.getElementById('emptyBoards').textContent = data.data.empty_boards;
+                                    document.getElementById('boardsWithItems').textContent = data.data.boards_with_items;
+                                    
+                                    // Populate boards table with real card type names
+                                    populateBoardsTable(data.data.boards, data.data.card_types_info);
+                                    
+                                    // Populate card types table with real data from API
+                                    populateCardTypesTable(data.data.card_types_info);
+                                    
+                                    // Move to step 2
+                                    goToStep(2);
+                                    // Update step 2 header with workspace name
+                                    document.getElementById('step2WorkspaceName').textContent = workspaceName;
+                                    showStatus('step1Status', 'Workspace analisado com sucesso!', 'success');
+                                } else if (data.error) {
+                                    // Error occurred
+                                    addStatusUpdate(`❌ ${data.message}`, 0);
+                                    statusContainer.className = 'status-message error';
+                                } else {
+                                    // Regular status update
+                                    addStatusUpdate(`✓ ${data.message}`, data.progress);
+                                }
+                            } catch (e) {
+                                console.error('Error parsing SSE data:', e);
+                            }
+                        }
+                    });
+                    
+                    read();
+                }).catch(error => {
+                    console.error('Stream read error:', error);
+                    showStatus('step1Status', 'Erro ao analisar workspace: ' + error.message, 'error');
+                });
+            }
+            
+            read();
+        }).catch(error => {
+            console.error('Error analyzing workspace:', error);
+            showStatus('step1Status', 'Erro ao analisar workspace: ' + error.message, 'error');
+        });
+    } catch (error) {
+        console.error('Error analyzing workspace:', error);
+        showStatus('step1Status', 'Erro ao analisar workspace: ' + error.message, 'error');
+    }
+}
+
+// Load card types - DEPRECATED: Now using real data from analyze-workspace endpoint
+// This function is kept for reference but is no longer called
+
+// Copy text to clipboard with visual feedback
+function copyToClipboard(button, text) {
+    navigator.clipboard.writeText(text).then(() => {
+        // Visual feedback
+        const originalText = button.textContent;
+        button.textContent = '✅ Copiado!';
+        button.style.backgroundColor = '#28a745';
+        
+        setTimeout(() => {
+            button.textContent = originalText;
+            button.style.backgroundColor = '';
+        }, 2000);
+    }).catch(err => {
+        console.error('Erro ao copiar:', err);
+        alert('Erro ao copiar para clipboard');
+    });
+}
+
+// Copy from debug data storage
+function copyFromDebugData(button, dataKey) {
+    if (!window.debugData || !window.debugData[dataKey]) {
+        console.error('Data not found for key:', dataKey);
+        alert('Erro: Dados não encontrados');
+        return;
+    }
+    const textToCopy = window.debugData[dataKey];
+    copyToClipboard(button, textToCopy);
+}
+
+// Update API debug section with endpoints and JSONs
+// CRITICAL: Serializes the JSON ONCE and stores it for execution
+// ALSO: Prepares the exact API calls that will be executed (TRANSPARENCY GUARANTEED)
+function updateApiDebugSection() {
+    const debugSection = document.getElementById('apiDebugSection');
+    const debugContent = document.getElementById('apiDebugContent');
+    
+    // Use the EXACT normalizations stored in state (not reconstructed)
+    const normalizations = automationState.normalizations || [];
+    
+    if (normalizations.length === 0) {
+        debugSection.classList.add('hidden');
+        return;
+    }
+    
+    // PREPARE THE EXACT API CALLS THAT WILL BE EXECUTED
+    // This guarantees transparency: what is displayed = what is executed
+    const apiCalls = [];
+    const allCards = automationState.workspaceData?.all_cards || [];
+    const BATCH_SIZE = 500;  // Limit: 500 cards per updateMany call
+    
+    normalizations.forEach((norm) => {
+        // Find all unique boards that have cards of this type
+        const boardsWithOldType = new Set();
+        allCards.forEach(card => {
+            if (norm.card_ids && norm.card_ids.includes(card.card_id)) {
+                boardsWithOldType.add(card.board_id);
+            } else if (!norm.card_ids && card.type_id == norm.from_id) {
+                boardsWithOldType.add(card.board_id);
+            }
+        });
+        const boardsArray = Array.from(boardsWithOldType).sort();
+        
+        // Add PUT calls for each board (make type available)
+        boardsArray.forEach(boardId => {
+            apiCalls.push({
+                method: 'PUT',
+                url: `/boards/${boardId}/cardTypes/${norm.to_id}`,
+                body: {}
+            });
+        });
+        
+        // Prepare cards for update
+        let cardsToUpdate;
+        if (norm.card_ids && norm.card_ids.length > 0) {
+            cardsToUpdate = norm.card_ids.map(card_id => ({
+                card_id: card_id,
+                type_id: norm.to_id
+            }));
+        } else {
+            const cardsData = allCards.filter(card => card.type_id == norm.from_id);
+            cardsToUpdate = cardsData.map(card => ({
+                card_id: card.card_id,
+                type_id: norm.to_id
+            }));
+        }
+        
+        // Add POST calls for updateMany in batches of 500 cards
+        if (cardsToUpdate.length > 0) {
+            for (let i = 0; i < cardsToUpdate.length; i += BATCH_SIZE) {
+                const batch = cardsToUpdate.slice(i, i + BATCH_SIZE);
+                apiCalls.push({
+                    method: 'POST',
+                    url: '/cards/updateMany',
+                    body: { cards: batch }
+                });
+            }
+        }
+    });
+    
+    // Store the API calls for execution
+    automationState.apiCalls = apiCalls;
+    
+    // SERIALIZE THE JSON ONCE - this is the EXACT JSON that will be sent
+    const payloadToSend = {
+        workspace_id: automationState.workspaceId,
+        normalizations: normalizations,
+        api_calls: apiCalls  // Include the exact API calls
+    };
+    const jsonString = JSON.stringify(payloadToSend);
+    
+    // Store this EXACT JSON string for execution (no reconstruction later)
+    automationState.normalizationsJsonString = jsonString;
+    
+    // Build debug content using EXACT data from automationState
+    let html = '';
+    
+    normalizations.forEach((norm, idx) => {
+        // Use card_ids from normalization if available, otherwise filter from all_cards
+        let cardsToUpdate;
+        if (norm.card_ids && norm.card_ids.length > 0) {
+            // Use pre-computed card IDs (EXACT data that will be sent)
+            cardsToUpdate = norm.card_ids.map(card_id => ({
+                card_id: card_id,
+                type_id: norm.to_id
+            }));
+        } else {
+            // Fallback: find cards from all_cards
+            const allCardsData = allCards.filter(card => card.type_id == norm.from_id);
+            cardsToUpdate = allCardsData.map(card => ({
+                card_id: card.card_id,
+                type_id: norm.to_id
+            }));
+        }
+        
+        // Find all unique boards that have cards of this type
+        const boardsWithOldType = new Set();
+        allCards.forEach(card => {
+            if (norm.card_ids && norm.card_ids.includes(card.card_id)) {
+                boardsWithOldType.add(card.board_id);
+            } else if (!norm.card_ids && card.type_id == norm.from_id) {
+                boardsWithOldType.add(card.board_id);
+            }
+        });
+        const boardsArray = Array.from(boardsWithOldType).sort();
+        
+        // Build endpoint 1 calls
+        const endpoint1Calls = boardsArray.map(boardId =>
+            `PUT /boards/${boardId}/cardTypes/${norm.to_id}\nBody: {}`
+        ).join('\n\n');
+        
+        // Calculate number of batches for updateMany
+        const numBatches = Math.ceil(cardsToUpdate.length / BATCH_SIZE);
+        
+        // Store data in data attributes to avoid escaping issues
+        const normalizationId = `norm-${idx}`;
+        
+        html += `
+            <div style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #ddd;">
+                <strong>Normalização ${idx + 1}: ${norm.from} (ID: ${norm.from_id}) → ${norm.to} (ID: ${norm.to_id})</strong>
+                <p style="margin: 0.5rem 0; color: #666; font-size: 0.9rem;">✅ ${cardsToUpdate.length} cards serão atualizados em ${boardsArray.length} boards</p>
+                <p style="margin: 0.5rem 0; color: #0066cc; font-size: 0.85rem; font-weight: 600;">🔒 Este JSON foi serializado UMA VEZ e será enviado EXATAMENTE como mostrado</p>
+                
+                <div style="margin-top: 0.75rem; font-size: 0.9rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <strong>Endpoint 1 (${boardsArray.length} chamadas - uma por board):</strong>
+                        <button class="btn-copy" onclick="copyFromDebugData(this, '${normalizationId}-endpoint1')">📋 Copiar</button>
+                    </div>
+                    <div style="background: #f5f5f5; padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; max-height: 200px; overflow-y: auto; border-left: 3px solid #007bff;">
+                        ${boardsArray.map(boardId => `
+                            <div style="margin-bottom: 0.75rem; padding: 0.5rem; background: white; border-radius: 3px;">
+                                <code style="display: block; color: #d9534f; font-weight: bold;">PUT /boards/${boardId}/cardTypes/${norm.to_id}</code>
+                                <code style="display: block; color: #666; margin-top: 0.25rem;">Body: {}</code>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <strong>Endpoint 2 (${numBatches} chamada(s) - máximo 500 cards por chamada):</strong>
+                        <button class="btn-copy" onclick="copyFromDebugData(this, '${normalizationId}-endpoint2')">📋 Copiar</button>
+                    </div>
+                    <code style="background: #f5f5f5; padding: 0.5rem; border-radius: 4px; display: block; margin-bottom: 0.5rem; color: #d9534f; font-weight: bold;">POST /cards/updateMany</code>
+                    ${Array.from({length: numBatches}, (_, batchIdx) => {
+                        const batchStart = batchIdx * BATCH_SIZE;
+                        const batchEnd = Math.min(batchStart + BATCH_SIZE, cardsToUpdate.length);
+                        const batch = cardsToUpdate.slice(batchStart, batchEnd);
+                        const batchJson = { cards: batch };
+                        return `
+                            <div style="margin-bottom: 0.75rem; padding: 0.75rem; background: white; border-radius: 4px; border-left: 3px solid #5cb85c;">
+                                <div style="font-size: 0.8rem; color: #666; margin-bottom: 0.5rem; font-weight: 600;">Lote ${batchIdx + 1}/${numBatches} (${batch.length} cards)</div>
+                                <pre style="background: #f5f5f5; padding: 0.5rem; border-radius: 3px; overflow-x: auto; max-height: 150px; overflow-y: auto; font-size: 0.8rem; margin: 0;">${JSON.stringify(batchJson, null, 2)}</pre>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+        
+        // Store the data in window object for later retrieval
+        if (!window.debugData) window.debugData = {};
+        window.debugData[`${normalizationId}-endpoint1`] = endpoint1Calls;
+        
+        // Build endpoint 2 data with all batches
+        let endpoint2Data = '';
+        for (let batchIdx = 0; batchIdx < numBatches; batchIdx++) {
+            const batchStart = batchIdx * BATCH_SIZE;
+            const batchEnd = Math.min(batchStart + BATCH_SIZE, cardsToUpdate.length);
+            const batch = cardsToUpdate.slice(batchStart, batchEnd);
+            const batchJson = { cards: batch };
+            endpoint2Data += `POST /cards/updateMany\n${JSON.stringify(batchJson, null, 2)}\n\n`;
+        }
+        window.debugData[`${normalizationId}-endpoint2`] = endpoint2Data;
+    });
+    
+    debugContent.innerHTML = html;
+    debugSection.classList.remove('hidden');
+}
+
+// Populate card types table with real data from API
+function populateCardTypesTable(cardTypesInfo) {
+    const tbody = document.getElementById('typesTableBody');
+    const warningDiv = document.getElementById('typesTableWarning');
+    tbody.innerHTML = '';
+    warningDiv.classList.add('hidden');
+    
+    if (!cardTypesInfo || Object.keys(cardTypesInfo).length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 2rem;">Nenhum tipo de card encontrado</td></tr>';
+        return;
+    }
+    
+    // Load mappings from API endpoint
+    fetch('/api/automation/get-card-type-mappings')
+        .then(r => r.json())
+        .then(mappingsData => {
+            const mappings = mappingsData.mappings || {};
+            
+            // Convert object to array and sort by count (descending)
+            const typesArray = Object.entries(cardTypesInfo).map(([typeId, typeData]) => ({
+                type_id: typeId,
+                ...typeData
+            })).sort((a, b) => b.count - a.count);
+            
+            let hasErrors = false;
+            
+            // Build the normalizations array that will be used for execution
+            const normalizations = [];
+            
+            typesArray.forEach(cardType => {
+                const row = document.createElement('tr');
+                
+                // Get normalized type name and ID from mappings (JSON is the source of truth)
+                const mappingExists = mappings[cardType.name] !== undefined;
+                const normalizedType = mappings[cardType.name]?.normalized_name;
+                const normalizedTypeId = mappings[cardType.name]?.normalized_id;
+                
+                // Determine status
+                let status = 'OK';
+                let statusClass = 'badge-success';
+                let rowClass = '';
+                
+                if (mappingExists && cardType.name === normalizedType) {
+                    // Current type matches normalized type (already normalized)
+                    status = 'OK';
+                    statusClass = 'badge-success';
+                    rowClass = '';
+                } else if (mappingExists && normalizedTypeId !== null) {
+                    // Mapping exists and normalized_id is not null - can be normalized
+                    status = 'Será normalizado';
+                    statusClass = 'badge-info';
+                    rowClass = '';
+                    // Add to normalizations array WITH card_ids
+                    // Calculate card_ids for this type from all_cards
+                    const allCards = automationState.workspaceData?.all_cards || [];
+                    const cardIdsForThisType = allCards
+                        .filter(card => card.type_id == cardType.type_id)
+                        .map(card => card.card_id);
+                    
+                    normalizations.push({
+                        from: cardType.name,
+                        from_id: cardType.type_id,
+                        to: normalizedType,
+                        to_id: normalizedTypeId,
+                        count: cardType.count,
+                        card_ids: cardIdsForThisType  // ✅ Include card_ids
+                    });
+                } else if (mappingExists && normalizedTypeId === null) {
+                    // Mapping exists but normalized_id is null - NEEDS ATTENTION
+                    status = 'Necessário mapear ID';
+                    statusClass = 'badge-error';
+                    rowClass = 'error-row';
+                    hasErrors = true;
+                } else {
+                    // No mapping exists - NEEDS ATTENTION
+                    status = 'Necessário mapear Tipo';
+                    statusClass = 'badge-error';
+                    rowClass = 'error-row';
+                    hasErrors = true;
+                }
+                
+                // Format: "Nome do Tipo (ID: ID do Tipo)"
+                const currentTypeDisplay = `${cardType.name} (ID: ${cardType.type_id})`;
+                let normalizedTypeDisplay;
+                
+                if (!mappingExists) {
+                    // No mapping exists
+                    normalizedTypeDisplay = 'Sem mapeamento';
+                } else if (normalizedTypeId) {
+                    // Mapping exists with valid ID
+                    normalizedTypeDisplay = `${normalizedType} (ID: ${normalizedTypeId})`;
+                } else {
+                    // Mapping exists but ID is null
+                    normalizedTypeDisplay = `${normalizedType} (ID: -)`;
+                }
+                
+                row.className = rowClass;
+                row.innerHTML = `
+                    <td><strong>${currentTypeDisplay}</strong></td>
+                    <td>${normalizedTypeDisplay}</td>
+                    <td>${cardType.count}</td>
+                    <td><span class="badge ${statusClass}">${status}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Store the normalizations in state for execution
+            automationState.normalizations = normalizations;
+            
+            // Show warning if there are errors and disable next button
+            if (hasErrors) {
+                warningDiv.classList.remove('hidden');
+                document.querySelector('button[onclick="goToStep(3)"]').disabled = true;
+            } else {
+                warningDiv.classList.add('hidden');
+                document.querySelector('button[onclick="goToStep(3)"]').disabled = false;
+            }
+            
+            // Store state for later reference
+            automationState.hasCardTypeErrors = hasErrors;
+            
+            // Update button state based on normalizations and errors
+            updateExecuteButtonState();
+            
+            // Update API debug section
+            updateApiDebugSection();
+        })
+        .catch(error => {
+            console.error('Error loading card type mappings:', error);
+            // Show error message instead of creating a false table
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 2rem;">
+                        <div style="color: #d32f2f; font-weight: 600;">
+                            ❌ Erro ao carregar mapeamento de tipos
+                        </div>
+                        <div style="color: #666; font-size: 0.9rem; margin-top: 0.5rem;">
+                            Não foi possível carregar o arquivo de configuração. Por favor, recarregue a página.
+                        </div>
+                    </td>
+                </tr>
+            `;
+            warningDiv.classList.add('hidden');
+            document.querySelector('button[onclick="goToStep(3)"]').disabled = true;
+        });
+}
+
+// Reset execute button to natural state
+function resetExecuteButton() {
+    const button = document.querySelector('button[onclick="executeNormalizeTypes()"]');
+    if (button) {
+        button.textContent = '▶️ Executar Normalização';
+        button.disabled = true;  // Start disabled until we validate
+        updateExecuteButtonState();
+    }
+}
+
+// Update execute button state based on normalizations and errors
+function updateExecuteButtonState() {
+    const button = document.querySelector('button[onclick="executeNormalizeTypes()"]');
+    if (!button) return;
+    
+    console.log('[DEBUG] updateExecuteButtonState called');
+    console.log('[DEBUG] normalizations:', automationState.normalizations);
+    console.log('[DEBUG] hasCardTypeErrors:', automationState.hasCardTypeErrors);
+    console.log('[DEBUG] button.textContent:', button.textContent);
+    
+    // If button shows "✅ Executado", keep it disabled (execution already done)
+    if (button.textContent.includes('✅ Executado')) {
+        button.disabled = true;
+        console.log('[DEBUG] Button DISABLED (already executed)');
+        return;
+    }
+    
+    // Button should be enabled only if:
+    // 1. There are normalizations to make (not empty)
+    // 2. There are NO errors in the table (no red items)
+    const hasNormalizations = automationState.normalizations && automationState.normalizations.length > 0;
+    const hasErrors = automationState.hasCardTypeErrors;
+    
+    console.log('[DEBUG] hasNormalizations:', hasNormalizations);
+    console.log('[DEBUG] hasErrors:', hasErrors);
+    
+    if (hasNormalizations && !hasErrors) {
+        button.disabled = false;
+        console.log('[DEBUG] Button ENABLED');
+    } else {
+        button.disabled = true;
+        console.log('[DEBUG] Button DISABLED');
+    }
+}
+
+// Reload card types table
+function reloadCardTypesTable() {
+    if (automationState.workspaceData) {
+        resetExecuteButton();  // Reset button state first
+        populateCardTypesTable(automationState.workspaceData.card_types_info);
+    }
+}
+
+// Populate boards table
+function populateBoardsTable(boards, cardTypesInfo) {
+    const tbody = document.getElementById('boardsTableBody');
+    tbody.innerHTML = '';
+    
+    if (boards.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 2rem;">Nenhum board encontrado</td></tr>';
+        return;
+    }
+    
+    boards.forEach(board => {
+        const row = document.createElement('tr');
+        
+        // Get card types for this board (IDs)
+        let cardTypeIds = board.card_types || [];
+        
+        // Map IDs to names using cardTypesInfo
+        const cardTypeNames = cardTypeIds
+            .map(typeId => cardTypesInfo && cardTypesInfo[typeId] ? cardTypesInfo[typeId].name : `Type ${typeId}`)
+            .join(', ');
+        
+        const cardTypesText = cardTypeNames.length > 0 ? cardTypeNames : '-';
+        
+        row.innerHTML = `
+            <td class="text-nowrap"><strong>${board.name}</strong></td>
+            <td><span class="volumetry-badge">${board.card_count}</span></td>
+            <td><code style="font-size: 0.85rem; color: var(--gray);">${cardTypesText}</code></td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+// Add manager email
+function addManager() {
+    const input = document.getElementById('managerEmail');
+    const email = input.value.trim();
+    
+    if (!email) {
+        alert('Por favor, digite um e-mail');
+        return;
+    }
+    
+    if (!isValidEmail(email)) {
+        alert('E-mail inválido');
+        return;
+    }
+    
+    if (automationState.managers.includes(email)) {
+        alert('Este e-mail já foi adicionado');
+        return;
+    }
+    
+    automationState.managers.push(email);
+    input.value = '';
+    updateManagersList();
+}
+
+// Update managers list display
+function updateManagersList() {
+    const list = document.getElementById('managersList');
+    list.innerHTML = '';
+    
+    automationState.managers.forEach((email, index) => {
+        const tag = document.createElement('div');
+        tag.className = 'manager-tag';
+        tag.innerHTML = `
+            ${email}
+            <button type="button" onclick="removeManager(${index})">×</button>
+        `;
+        list.appendChild(tag);
+    });
+}
+
+// Remove manager
+function removeManager(index) {
+    automationState.managers.splice(index, 1);
+    updateManagersList();
+}
+
+// Validate email
+function isValidEmail(email) {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+}
+
+// Generate preview
+async function generatePreview() {
+    automationState.workspaceId2 = document.getElementById('workspaceSelect2').value;
+    automationState.boardPrefix = document.getElementById('boardPrefix').value || '[JIRA Archive][Project Name]';
+    
+    if (!automationState.workspaceId2) {
+        alert('Por favor, selecione um workspace de destino');
+        return;
+    }
+    
+    try {
+        // Calculate preview from real data
+        const preview = await calculatePreview();
+        automationState.preview = preview;
+        displayPreview(preview);
+        goToStep(4);
+    } catch (error) {
+        console.error('Error generating preview:', error);
+        alert('Erro ao gerar resumo: ' + error.message);
+    }
+}
+
+// Calculate preview from real workspace data
+async function calculatePreview() {
+    // Get workspace names
+    const workspace1Name = automationState.workspaceName || 'Workspace de Origem';
+    const workspace2 = allWorkspaces.find(ws => ws.id === automationState.workspaceId2);
+    const workspace2Name = workspace2 ? workspace2.name : 'Workspace de Destino';
+    
+    // Separate boards into empty and with items
+    const boards = automationState.workspaceData.boards || [];
+    const boardsToArchive = boards.filter(b => !b.has_items);
+    const boardsToMove = boards.filter(b => b.has_items);
+    
+    // Calculate type normalizations
+    const cardTypesInfo = automationState.workspaceData.card_types_info || {};
+    const typeNormalizations = [];
+    let totalCardsAffected = 0;
+    
+    // Load mappings to determine normalizations
+    try {
+        const mappingsResponse = await fetch('/api/automation/get-card-type-mappings');
+        const mappingsData = await mappingsResponse.json();
+        const mappings = mappingsData.mappings || {};
+        
+        Object.entries(cardTypesInfo).forEach(([typeId, typeData]) => {
+            const currentType = typeData.name;
+            const mappedType = mappings[currentType]?.normalized_name;
+            
+            // Only include if it's being normalized (different from current)
+            if (mappedType && currentType !== mappedType) {
+                typeNormalizations.push({
+                    from: currentType,
+                    to: mappedType,
+                    count: typeData.count
+                });
+                totalCardsAffected += typeData.count;
+            }
+        });
+    } catch (error) {
+        console.error('Error loading mappings for preview:', error);
+    }
+    
+    // Build board moves
+    const boardMoves = boardsToMove.map(board => ({
+        board_id: board.id,
+        current_name: board.name,
+        new_name: `${automationState.boardPrefix} ${board.name}`,
+        card_count: board.card_count
+    }));
+    
+    // Determine if workspace will be archived
+    const willArchiveWorkspace = boardsToMove.length > 0 && boardsToArchive.length === 0;
+    
+    // Build preview object
+    const preview = {
+        workspace_migration: {
+            from: workspace1Name,
+            from_id: automationState.workspaceId,
+            to: workspace2Name,
+            to_id: automationState.workspaceId2
+        },
+        boards_to_archive: {
+            count: boardsToArchive.length,
+            boards: boardsToArchive.map(b => ({ id: b.id, name: b.name }))
+        },
+        boards_to_move: {
+            count: boardsToMove.length,
+            boards: boardMoves
+        },
+        type_normalizations: {
+            count: typeNormalizations.length,
+            normalizations: typeNormalizations,
+            total_cards_affected: totalCardsAffected
+        },
+        managers_to_add: {
+            count: automationState.managers.length,
+            managers: automationState.managers
+        },
+        workspace_1_archive: {
+            will_archive: willArchiveWorkspace,
+            reason: willArchiveWorkspace
+                ? `${workspace1Name} ficará vazio após a migração de todos os boards`
+                : `${boardsToArchive.length} board(s) vazio(s) permanecerá(ão) no workspace`
+        },
+        summary: {
+            total_operations: boardsToArchive.length + boardsToMove.length + typeNormalizations.length + (automationState.managers.length > 0 ? 1 : 0),
+            total_cards_affected: automationState.workspaceData.total_cards || 0,
+            total_boards_affected: boardsToMove.length + boardsToArchive.length
+        }
+    };
+    
+    return preview;
+}
+
+// Display preview with step-by-step execution
+function displayPreview(preview) {
+    const content = document.getElementById('previewContent');
+    
+    // Initialize operation states
+    automationState.operationStates = {
+        archive_empty_boards: { completed: false, status: 'pending' },
+        normalize_types: { completed: false, status: 'pending' },
+        rename_boards: { completed: false, status: 'pending' },
+        move_boards: { completed: false, status: 'pending' },
+        add_managers: { completed: false, status: 'pending' }
+    };
+    
+    let html = '<div class="preview-sections">';
+    
+    // Workspace migration header
+    html += `
+        <div class="preview-section migration-header">
+            <h4>🔄 Migração de Workspace</h4>
+            <p><strong>${preview.workspace_migration.from}</strong> → <strong>${preview.workspace_migration.to}</strong></p>
+            <small style="color: rgba(255,255,255,0.8);">Execução passo a passo das operações</small>
+        </div>
+    `;
+    
+    // Operation 1: Archive empty boards
+    if (preview.boards_to_archive.count > 0) {
+        html += `
+            <div class="preview-section operation-section" id="op-archive">
+                <div class="operation-header">
+                    <h4>🗑️ 1. Arquivar Boards Vazios (${preview.boards_to_archive.count})</h4>
+                    <span class="operation-status" id="status-archive">Pendente</span>
+                </div>
+                <ul>
+                    ${preview.boards_to_archive.boards.map(b => `<li>${b.name}</li>`).join('')}
+                </ul>
+                <button class="btn btn-primary operation-btn" onclick="executeOperation('archive_empty_boards', '${JSON.stringify(preview).replace(/'/g, "\\'")}')">▶️ Executar</button>
+            </div>
+        `;
+    }
+    
+    // Operation 2: Normalize types
+    if (preview.type_normalizations.count > 0) {
+        html += `
+            <div class="preview-section operation-section" id="op-normalize">
+                <div class="operation-header">
+                    <h4>🔄 2. Normalizar Tipos (${preview.type_normalizations.total_cards_affected} cards)</h4>
+                    <span class="operation-status" id="status-normalize">Pendente</span>
+                </div>
+                <ul>
+                    ${preview.type_normalizations.normalizations.map(t => `<li>${t.from} → ${t.to} (${t.count} cards)</li>`).join('')}
+                </ul>
+                <details class="api-debug-details" style="margin: 1rem 0; padding: 1rem; background-color: #f5f5f5; border-radius: 8px; border: 1px solid #ddd;">
+                    <summary style="cursor: pointer; font-weight: 600; color: #666;">📋 Ver JSONs e Endpoints</summary>
+                    <div style="margin-top: 1rem;">
+                        ${preview.type_normalizations.normalizations.map((t, idx) => {
+                            const oldTypeId = Object.entries(automationState.workspaceData.card_types_info || {})
+                                .find(([_, data]) => data.name === t.from)?.[0];
+                            const newTypeId = Object.entries(automationState.workspaceData.card_types_info || {})
+                                .find(([_, data]) => data.name === t.to)?.[0];
+                            return `
+                                <div style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #ddd;">
+                                    <strong>Normalização ${idx + 1}: ${t.from} → ${t.to}</strong>
+                                    <div style="margin-top: 0.5rem; font-size: 0.9rem; color: #666;">
+                                        <div><strong>Endpoint 1:</strong> <code>PUT /boards/{board_id}/cardTypes/${newTypeId}</code></div>
+                                        <div style="margin-top: 0.5rem;"><strong>Endpoint 2:</strong> <code>POST /cards/updateMany</code></div>
+                                        <div style="margin-top: 0.5rem;"><strong>JSON:</strong></div>
+                                        <pre style="background: white; padding: 0.5rem; border-radius: 4px; overflow-x: auto; font-size: 0.85rem;">${JSON.stringify({
+                                            endpoint1: `PUT /boards/{board_id}/cardTypes/${newTypeId}`,
+                                            endpoint1_body: {},
+                                            endpoint2: 'POST /cards/updateMany',
+                                            endpoint2_body: {
+                                                cards: `[{card_id: X, type_id: ${newTypeId}}, ...]`
+                                            }
+                                        }, null, 2)}</pre>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </details>
+                <button class="btn btn-primary operation-btn" onclick="executeOperation('normalize_types', '${JSON.stringify(preview).replace(/'/g, "\\'")}')">▶️ Executar</button>
+            </div>
+        `;
+    }
+    
+    // Operation 3: Rename boards
+    if (preview.boards_to_move.count > 0) {
+        html += `
+            <div class="preview-section operation-section" id="op-rename">
+                <div class="operation-header">
+                    <h4>✏️ 3. Renomear Boards (${preview.boards_to_move.count})</h4>
+                    <span class="operation-status" id="status-rename">Pendente</span>
+                </div>
+                <ul>
+                    ${preview.boards_to_move.boards.map(b => `<li><strong>${b.current_name}</strong> → <strong>${b.new_name}</strong></li>`).join('')}
+                </ul>
+                <button class="btn btn-primary operation-btn" onclick="executeOperation('rename_boards', '${JSON.stringify(preview).replace(/'/g, "\\'")}')">▶️ Executar</button>
+            </div>
+        `;
+    }
+    
+    // Operation 4: Move boards
+    if (preview.boards_to_move.count > 0) {
+        html += `
+            <div class="preview-section operation-section" id="op-move">
+                <div class="operation-header">
+                    <h4>📦 4. Mover Boards para <strong>${preview.workspace_migration.to}</strong> (${preview.boards_to_move.count})</h4>
+                    <span class="operation-status" id="status-move">Pendente</span>
+                </div>
+                <ul>
+                    ${preview.boards_to_move.boards.map(b => `<li>${b.new_name} (${b.card_count} cards)</li>`).join('')}
+                </ul>
+                <button class="btn btn-primary operation-btn" onclick="executeOperation('move_boards', '${JSON.stringify(preview).replace(/'/g, "\\'")}')">▶️ Executar</button>
+            </div>
+        `;
+    }
+    
+    // Operation 5: Add managers
+    if (preview.managers_to_add.count > 0) {
+        html += `
+            <div class="preview-section operation-section" id="op-managers">
+                <div class="operation-header">
+                    <h4>👥 5. Associar Workspace Managers (${preview.managers_to_add.count})</h4>
+                    <span class="operation-status" id="status-managers">Pendente</span>
+                </div>
+                <ul>
+                    ${preview.managers_to_add.managers.map(m => `<li>${m}</li>`).join('')}
+                </ul>
+                <button class="btn btn-primary operation-btn" onclick="executeOperation('add_managers', '${JSON.stringify(preview).replace(/'/g, "\\'")}')">▶️ Executar</button>
+            </div>
+        `;
+    }
+    
+    // Summary
+    html += `
+        <div class="preview-section summary">
+            <h4>📊 Resumo Geral</h4>
+            <p><strong>Workspace de Origem:</strong> ${preview.workspace_migration.from}</p>
+            <p><strong>Workspace de Destino:</strong> ${preview.workspace_migration.to}</p>
+            <p><strong>Total de boards afetados:</strong> ${preview.summary.total_boards_affected}</p>
+            <p><strong>Total de cards afetados:</strong> ${preview.summary.total_cards_affected}</p>
+        </div>
+    `;
+    
+    html += '</div>';
+    content.innerHTML = html;
+}
+
+// Execute individual operation
+async function executeOperation(operationType, previewJson) {
+    const preview = JSON.parse(previewJson);
+    const statusMap = {
+        'archive_empty_boards': 'archive',
+        'normalize_types': 'normalize',
+        'rename_boards': 'rename',
+        'move_boards': 'move',
+        'add_managers': 'managers'
+    };
+    
+    const statusKey = statusMap[operationType];
+    const statusElement = document.getElementById(`status-${statusKey}`);
+    const button = event.target;
+    
+    button.disabled = true;
+    button.textContent = '⏳ Executando...';
+    statusElement.textContent = 'Executando...';
+    statusElement.className = 'operation-status executing';
+    
+    try {
+        // Call appropriate API endpoint based on operation type
+        let endpoint = '';
+        let payload = {};
+        
+        switch(operationType) {
+            case 'archive_empty_boards':
+                endpoint = '/api/automation/archive-boards';
+                payload = {
+                    workspace_id: automationState.workspaceId,
+                    boards: preview.boards_to_archive.boards
+                };
+                break;
+            case 'normalize_types':
+                endpoint = '/api/automation/normalize-types';
+                payload = {
+                    workspace_id: automationState.workspaceId,
+                    normalizations: preview.type_normalizations.normalizations
+                };
+                break;
+            case 'rename_boards':
+                endpoint = '/api/automation/rename-boards';
+                payload = {
+                    workspace_id: automationState.workspaceId,
+                    boards: preview.boards_to_move.boards
+                };
+                break;
+            case 'move_boards':
+                endpoint = '/api/automation/move-boards';
+                payload = {
+                    workspace_id_from: automationState.workspaceId,
+                    workspace_id_to: automationState.workspaceId2,
+                    boards: preview.boards_to_move.boards
+                };
+                break;
+            case 'add_managers':
+                endpoint = '/api/automation/add-managers';
+                payload = {
+                    workspace_id: automationState.workspaceId2,
+                    managers: preview.managers_to_add.managers
+                };
+                break;
+        }
+        
+        // For now, simulate the operation with a delay
+        // In production, this would call the actual API
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        // Mark as completed
+        automationState.operationStates[operationType].completed = true;
+        automationState.operationStates[operationType].status = 'completed';
+        
+        statusElement.textContent = '✅ Concluído';
+        statusElement.className = 'operation-status completed';
+        button.textContent = '✅ Executado';
+        button.disabled = true;
+        
+        console.log(`Operation ${operationType} completed`);
+    } catch (error) {
+        console.error(`Error executing operation ${operationType}:`, error);
+        statusElement.textContent = '❌ Erro';
+        statusElement.className = 'operation-status error';
+        button.textContent = '❌ Erro - Tentar Novamente';
+        button.disabled = false;
+    }
+}
+
+// Execute automation
+async function executeAutomation() {
+    const btn = document.getElementById('executeBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Executando...';
+    
+    try {
+        const response = await fetch('/api/automation/execute', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                workspace_id: automationState.workspaceId,
+                workspace_id_2: automationState.workspaceId2,
+                board_prefix: automationState.boardPrefix,
+                managers: automationState.managers
+            })
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+            displayResult(data.data);
+            goToStep(5);
+        } else {
+            showStatus('executionStatus', 'Erro ao executar automação', 'error');
+        }
+    } catch (error) {
+        console.error('Error executing automation:', error);
+        showStatus('executionStatus', 'Erro ao executar automação: ' + error.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '▶️ Executar Automação';
+    }
+}
+
+// Display result
+function displayResult(result) {
+    const content = document.getElementById('resultContent');
+    
+    let html = '<div class="result-sections">';
+    
+    html += `
+        <div class="result-section success">
+            <h4>✅ Automação Executada com Sucesso!</h4>
+            <p><strong>Status:</strong> ${result.status}</p>
+            <p><strong>Tempo de execução:</strong> ${result.execution_time}</p>
+        </div>
+    `;
+    
+    html += `
+        <div class="result-section">
+            <h4>📊 Operações Realizadas</h4>
+            <ul>
+                <li>Boards arquivados: <strong>${result.operations.archived_boards}</strong></li>
+                <li>Boards movidos: <strong>${result.operations.moved_boards}</strong></li>
+                <li>Cards normalizados: <strong>${result.operations.normalized_cards}</strong></li>
+                <li>Managers adicionados: <strong>${result.operations.managers_added}</strong></li>
+            </ul>
+        </div>
+    `;
+    
+    if (result.details.archived.length > 0) {
+        html += `
+            <div class="result-section">
+                <h4>🗑️ Boards Arquivados</h4>
+                <ul>
+                    ${result.details.archived.map(b => `<li>${b}</li>`).join('')}
+                </ul>
+            </div>
+        `;
+    }
+    
+    if (result.details.moved.length > 0) {
+        html += `
+            <div class="result-section">
+                <h4>📦 Boards Movidos</h4>
+                <ul>
+                    ${result.details.moved.map(b => `<li>${b}</li>`).join('')}
+                </ul>
+            </div>
+        `;
+    }
+    
+    html += '</div>';
+    content.innerHTML = html;
+}
+
+// Navigation between steps
+function goToStep(step) {
+    // Validate before moving to step 3
+    if (step === 3 && automationState.hasCardTypeErrors) {
+        alert('⚠️ Não é possível continuar. Existem tipos de cards que precisam de mapeamento.\n\nPor favor, atualize o arquivo de configuração e recarregue a tabela.');
+        return;
+    }
+    
+    // Hide all sections
+    for (let i = 1; i <= 5; i++) {
+        const section = document.getElementById(`step${i}`);
+        if (section) {
+            section.classList.add('hidden');
+        }
+    }
+    
+    // Show target section
+    const targetSection = document.getElementById(`step${step}`);
+    if (targetSection) {
+        targetSection.classList.remove('hidden');
+        // Scroll to top
+        window.scrollTo(0, 0);
+    }
+}
+
+// Show status message
+function showStatus(elementId, message, type) {
+    const element = document.getElementById(elementId);
+    element.textContent = message;
+    element.className = `status-message ${type}`;
+}
+
+// Allow Enter key to add manager
+document.addEventListener('DOMContentLoaded', function() {
+    const managerInput = document.getElementById('managerEmail');
+    if (managerInput) {
+        managerInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addManager();
+            }
+        });
+    }
+});
+</script>
+
+<style>
+.automation-container {
+    padding: 2rem 0;
+}
+
+.automation-step {
+    background: white;
+    border-radius: 12px;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    border: 1px solid var(--border-light);
+}
+
+.automation-step.hidden {
+    display: none;
+}
+
+.step-header {
+    margin-bottom: 2rem;
+    border-bottom: 2px solid var(--border-light);
+    padding-bottom: 1.5rem;
+}
+
+.step-header h2 {
+    color: var(--primary);
+    margin: 0 0 0.5rem 0;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.step-subtitle {
+    color: var(--gray);
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.step-content {
+    margin-bottom: 2rem;
+}
+
+.step-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-light);
+}
+
+/* Tabs Navigation Styles */
+.tabs-navigation {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 2px solid var(--border-light);
+    overflow-x: auto;
+    padding-bottom: 0;
+}
+
+.tab-button {
+    padding: 1rem 1.5rem;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--gray);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.tab-button:hover:not(:disabled) {
+    color: var(--primary);
+    background-color: rgba(0, 102, 204, 0.05);
+}
+
+.tab-button.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+.tab-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    color: var(--gray);
+}
+
+.tab-button:disabled:hover {
+    background-color: transparent;
+}
+
+/* Tab Content Styles */
+.tab-content {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+.tab-content.hidden {
+    display: none;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tab-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.tab-header h3 {
+    color: var(--primary);
+    margin: 0 0 0.5rem 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.tab-header p {
+    color: var(--gray);
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.tab-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-light);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2);
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    margin-bottom: 0.5rem;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.table-container {
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+}
+
+.types-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.types-table thead {
+    background-color: var(--gray-lighter);
+    border-bottom: 2px solid var(--border-light);
+}
+
+.types-table th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.types-table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.types-table tbody tr:hover {
+    background-color: var(--gray-lighter);
+}
+
+
+.boards-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.boards-table thead {
+    background-color: var(--gray-lighter);
+    border-bottom: 2px solid var(--border-light);
+}
+
+.boards-table th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.boards-table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.boards-table tbody tr:hover {
+    background-color: var(--gray-lighter);
+}
+
+.volumetry-badge {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    background-color: var(--primary);
+    color: white;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.badge-info {
+    background-color: #fff8f0;
+    color: #ff9500;
+    border: 1px solid #ffe0cc;
+}
+
+.badge-success {
+    background-color: #f0f9f6;
+    color: var(--success);
+    border: 1px solid #c3e6cb;
+}
+
+.badge-warning {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+.badge-error {
+    background-color: #ffebee;
+    color: #d32f2f;
+    border: 1px solid #ef5350;
+    font-weight: 700;
+}
+
+.types-table tbody tr.error-row {
+    background-color: #ffebee;
+}
+
+.types-table tbody tr.error-row:hover {
+    background-color: #ffcdd2;
+}
+
+.types-table-warning {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.types-table-warning.hidden {
+    display: none !important;
+}
+
+.managers-input-wrapper {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.managers-input-wrapper input {
+    flex: 1;
+}
+
+.managers-input-wrapper .btn {
+    flex-shrink: 0;
+}
+
+.managers-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.manager-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background-color: var(--primary);
+    color: white;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+
+.manager-tag button {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 1.2rem;
+    padding: 0;
+    line-height: 1;
+}
+
+.manager-tag button:hover {
+    opacity: 0.8;
+}
+
+.preview-sections,
+.result-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.preview-section,
+.result-section {
+    padding: 1.5rem;
+    background-color: var(--gray-lighter);
+    border-radius: 8px;
+    border-left: 4px solid var(--primary);
+}
+
+.preview-section h4,
+.result-section h4 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: var(--primary);
+}
+
+.preview-section ul,
+.result-section ul {
+    list-style: none;
+    padding: 0;
+}
+
+.preview-section li,
+.result-section li {
+    padding: 0.5rem 0;
+    color: var(--gray);
+}
+
+.preview-section.migration-header {
+    background: linear-gradient(135deg, var(--secondary) 0%, #0099b8 100%);
+    color: white;
+    border-left: none;
+}
+
+.preview-section.migration-header h4,
+.preview-section.migration-header p,
+.preview-section.migration-header small {
+    color: white;
+}
+
+.preview-section.migration-header p {
+    font-size: 1.1rem;
+    margin: 0.5rem 0;
+}
+
+.preview-section.archive-warning {
+    background-color: #fff3cd;
+    border-left-color: #ffc107;
+}
+
+.preview-section.archive-warning h4 {
+    color: #856404;
+}
+
+.preview-section.archive-warning p {
+    color: #856404;
+}
+
+.preview-section.summary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    border-left: none;
+}
+
+.preview-section.summary h4,
+.preview-section.summary p {
+    color: white;
+}
+
+.result-section.success {
+    background: linear-gradient(135deg, var(--success) 0%, #059670 100%);
+    color: white;
+    border-left: none;
+}
+
+.result-section.success h4,
+.result-section.success p {
+    color: white;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.08);
+}
+
+/* Workspace Search Styles */
+.workspace-search-wrapper {
+    position: relative;
+}
+
+.workspace-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid var(--border-light);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.workspace-dropdown.hidden {
+    display: none;
+}
+
+.dropdown-item {
+    padding: 1rem;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-light);
+    transition: background-color 0.2s ease;
+}
+
+.dropdown-item:hover {
+    background-color: var(--gray-lighter);
+}
+
+.dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.dropdown-item-name {
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 0.25rem;
+}
+
+.dropdown-item-id {
+    font-size: 0.85rem;
+    color: var(--gray);
+}
+
+.dropdown-item.no-results {
+    text-align: center;
+    color: var(--gray);
+    padding: 1.5rem 1rem;
+    cursor: default;
+}
+
+.dropdown-item.no-results:hover {
+    background-color: transparent;
+}
+
+.hidden {
+    display: none !important;
+}
+
+small {
+    font-size: 0.85rem;
+}
+
+/* Status Updates Styles */
+.status-updates-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 1rem;
+    background-color: rgba(0, 0, 0, 0.02);
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+}
+
+.status-update-item {
+    padding: 0.75rem;
+    background-color: white;
+    border-radius: 6px;
+    border-left: 3px solid var(--primary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.status-update-message {
+    font-size: 0.95rem;
+    color: var(--gray-dark);
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.status-update-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.progress-bar {
+    flex: 1;
+    height: 6px;
+    background-color: var(--border-light);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+    transition: width 0.3s ease;
+    border-radius: 3px;
+}
+
+.progress-text {
+    font-size: 0.8rem;
+    color: var(--gray);
+    font-weight: 600;
+    min-width: 35px;
+    text-align: right;
+}
+
+/* Status message with updates list */
+.status-message.info .status-updates-list {
+    background-color: #f0f7ff;
+    border-color: #b3d9ff;
+}
+
+.status-message.success .status-updates-list {
+    background-color: #f0f9f6;
+    border-color: #c3e6cb;
+}
+
+.status-message.error .status-updates-list {
+    background-color: #fff5f5;
+    border-color: #f5c6cb;
+}
+
+/* Analysis Info Message */
+.analysis-info-message {
+    margin-top: 1rem;
+    padding: 1rem;
+    background-color: #f0f7ff;
+    border: 1px solid #b3d9ff;
+    border-radius: 8px;
+    color: #0066cc;
+}
+
+.analysis-info-message p {
+    margin: 0.5rem 0;
+    font-size: 0.95rem;
+}
+
+.analysis-info-message p:first-child {
+    margin-top: 0;
+}
+
+.analysis-info-message p:last-child {
+    margin-bottom: 0;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+/* Workspace Name Display */
+.workspace-name-display {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    background-color: #f0f7ff;
+    border-left: 3px solid var(--primary);
+    border-radius: 4px;
+    font-size: 0.95rem;
+    color: var(--gray-dark);
+}
+
+.workspace-name-display strong {
+    color: var(--primary);
+}
+
+.workspace-name-display span {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.text-nowrap {
+    text-wrap: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 300px;
+}
+
+/* Disabled button styles */
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Operation Section Styles */
+.operation-section {
+    border-left: 4px solid var(--primary) !important;
+    position: relative;
+}
+
+.operation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.operation-header h4 {
+    margin: 0;
+    flex: 1;
+    min-width: 250px;
+}
+
+.operation-status {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background-color: #fff3cd;
+    color: #856404;
+    white-space: nowrap;
+}
+
+.operation-status.executing {
+    background-color: #e3f2fd;
+    color: #1976d2;
+    animation: pulse 1.5s infinite;
+}
+
+.operation-status.completed {
+    background-color: #f0f9f6;
+    color: var(--success);
+}
+
+.operation-status.error {
+    background-color: #ffebee;
+    color: #d32f2f;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.operation-btn {
+    margin-top: 1rem;
+    width: 100%;
+    padding: 0.8rem 1rem;
+    font-size: 0.95rem;
+}
+
+.operation-btn:disabled {
+    background-color: var(--gray-lighter);
+    color: var(--gray);
+}
+
+/* Copy Button Styles */
+.btn-copy {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-copy:hover {
+    background-color: #0052a3;
+    box-shadow: 0 2px 6px rgba(0, 102, 204, 0.3);
+}
+
+.btn-copy:active {
+    transform: scale(0.98);
+}
+
+</style>
+{% endblock %}

@@ -1,0 +1,108 @@
+{
+  "mappings": {
+    "Story": {
+      "normalized_name": "User Story",
+      "normalized_id": 1
+    },
+    "História": {
+      "normalized_name": "User Story",
+      "normalized_id": 1
+    },
+    "Estória": {
+      "normalized_name": "User Story",
+      "normalized_id": 1
+    },
+    "User Story": {
+      "normalized_name": "User Story",
+      "normalized_id": 1
+    },
+    "Bug": {
+      "normalized_name": "Bug",
+      "normalized_id": 51
+    },
+    "Defeito": {
+      "normalized_name": "Bug",
+      "normalized_id": 51
+    },
+    "Erro": {
+      "normalized_name": "Bug",
+      "normalized_id": 51
+    },
+    "Task": {
+      "normalized_name": "Task",
+      "normalized_id": 108
+    },
+    "Tarefa": {
+      "normalized_name": "Task",
+      "normalized_id": 108
+    },
+    "Atividade": {
+      "normalized_name": "Task",
+      "normalized_id": 108
+    },
+    "To do": {
+      "normalized_name": "Task",
+      "normalized_id": 108
+    },
+    "Epic": {
+      "normalized_name": "Epic",
+      "normalized_id": 104
+    },
+    "Épico": {
+      "normalized_name": "Epic",
+      "normalized_id": 104
+    },
+    "Subtask": {
+      "normalized_name": "Subtask",
+      "normalized_id": 131
+    },
+    "Sub-task": {
+      "normalized_name": "Subtask",
+      "normalized_id": 131
+    },
+    "Sub-tarefa": {
+      "normalized_name": "Subtask",
+      "normalized_id": 131
+    },
+    "Subtarefa": {
+      "normalized_name": "Subtask",
+      "normalized_id": 131
+    },
+    "Enhancement": {
+      "normalized_name": "Enhancement",
+      "normalized_id": 109
+    },
+    "Problem": {
+      "normalized_name": "Problem",
+      "normalized_id": 182
+    },
+    "Problema": {
+      "normalized_name": "Problem",
+      "normalized_id": 184
+    },
+    "QA Test": {
+      "normalized_name": "QA Test",
+      "normalized_id": 135
+    },
+    "QA-Test": {
+      "normalized_name": "QA Test",
+      "normalized_id": 135
+    },
+    "History Bug": {
+      "normalized_name": "Story Bug",
+      "normalized_id": 115
+    },
+    "Story Bug": {
+      "normalized_name": "Story Bug",
+      "normalized_id": 115
+    },
+    "Story Bug - Sub-task": {
+      "normalized_name": "Story Bug",
+      "normalized_id": 115
+    },
+    "UX/UI": {
+      "normalized_name": "UX/UI",
+      "normalized_id": 141
+    }
+  }
+}

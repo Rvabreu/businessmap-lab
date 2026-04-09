@@ -1,0 +1,66 @@
+board_id,card_id,card_title,subtask_id,subtask_description,created_at,finished_at,cycle_time_hours,cycle_time_days
+1620,426918,Davidson marques de Medeiros,426919,Envio de lista de cursos para apoio à certificação,2026-03-25T21:20:58Z,2026-03-30T18:06:04Z,116.75,4.86
+1620,426918,Davidson marques de Medeiros,426920,Onboarding Realizado,2026-03-25T21:20:58Z,2026-03-30T18:06:05Z,116.75,4.86
+1620,426918,Davidson marques de Medeiros,428086,"<p>Aguardando documentação de trabalho (CTPS, entre outros)</p>",2026-03-26T20:31:55+00:00,2026-03-30T18:06:06Z,93.57,3.9
+1620,426918,Davidson marques de Medeiros,426921,Acesso ao Learning Concedido,2026-03-25T21:20:58Z,2026-03-30T18:06:08Z,116.75,4.86
+1620,426918,Davidson marques de Medeiros,426922,Cursos Concluidos,2026-03-25T21:20:58Z,2026-03-30T18:06:09Z,116.75,4.86
+1620,426918,Davidson marques de Medeiros,426926,Confecção do Termo,2026-03-25T21:20:58Z,2026-03-30T18:06:17Z,116.76,4.87
+1620,426918,Davidson marques de Medeiros,426927,Assinatura do termo pela pelo profissional,2026-03-25T21:20:58Z,2026-03-30T18:06:19Z,116.76,4.87
+1620,426918,Davidson marques de Medeiros,426928,Assinatura do termo pela POD,2026-03-25T21:20:58Z,2026-03-30T18:06:19Z,116.76,4.87
+1620,426918,Davidson marques de Medeiros,426929,Assinatura do termo pela diretoria,2026-03-25T21:20:58Z,2026-03-30T18:06:21Z,116.76,4.87
+1620,426918,Davidson marques de Medeiros,426930,Assinatura de Contrato de Trabalho,2026-03-25T21:20:58Z,2026-03-30T18:06:24Z,116.76,4.87
+1620,426918,Davidson marques de Medeiros,426931,Cadastro SIGOC - RTC,2026-03-25T21:20:58Z,2026-03-30T18:06:25Z,116.76,4.87
+1620,426918,Davidson marques de Medeiros,426932,<p>Aguardando Matrícula (Caixa)</p>,2026-03-25T21:20:58Z,2026-03-30T18:06:27Z,116.76,4.87
+1620,426918,Davidson marques de Medeiros,426933,Matrícula Gerada,2026-03-25T21:20:58Z,2026-04-02T14:59:37Z,185.64,7.73
+1620,426918,Davidson marques de Medeiros,426934,<p>Solicitação do certificado digital (suporte)</p>,2026-03-25T21:20:58Z,2026-03-30T18:06:34Z,116.76,4.87
+1620,426918,Davidson marques de Medeiros,428080,<p>Envio do certificado digital (suporte)</p>,2026-03-26T20:28:15+00:00,2026-03-30T18:06:39Z,93.64,3.9
+1620,426895,Fernando Wellington Amaral Da Costa,426896,Envio de lista de cursos para apoio à certificação,2026-03-25T21:13:36Z,2026-03-26T17:19:41Z,20.1,0.84
+1620,426895,Fernando Wellington Amaral Da Costa,426897,Onboarding Realizado,2026-03-25T21:13:36Z,2026-03-26T17:19:42Z,20.1,0.84
+1620,426895,Fernando Wellington Amaral Da Costa,426898,Acesso ao Learning Concedido,2026-03-25T21:13:36Z,2026-03-26T17:19:44Z,20.1,0.84
+1620,426895,Fernando Wellington Amaral Da Costa,426899,Cursos Concluidos,2026-03-25T21:13:36Z,2026-03-26T17:19:45Z,20.1,0.84
+1620,426895,Fernando Wellington Amaral Da Costa,426900,Voucher para certificação solicitado,2026-03-25T21:13:36Z,2026-03-30T18:07:10Z,116.89,4.87
+1620,426895,Fernando Wellington Amaral Da Costa,426901,<p>Voucher de certificação recebido pela pessoa</p>,2026-03-25T21:13:36Z,2026-03-30T18:07:10Z,116.89,4.87
+1620,426895,Fernando Wellington Amaral Da Costa,426902,Conclusão da Certificação,2026-03-25T21:13:36Z,2026-03-30T18:07:09Z,116.89,4.87
+1620,426895,Fernando Wellington Amaral Da Costa,426903,Confecção do Termo,2026-03-25T21:13:36Z,2026-03-26T17:21:23Z,20.13,0.84
+1620,426895,Fernando Wellington Amaral Da Costa,426904,Assinatura do termo pela pelo profissional,2026-03-25T21:13:36Z,2026-03-26T17:21:25Z,20.13,0.84
+1620,426895,Fernando Wellington Amaral Da Costa,426905,Assinatura do termo pela POD,2026-03-25T21:13:36Z,2026-03-26T17:21:28Z,20.13,0.84
+1620,426895,Fernando Wellington Amaral Da Costa,426906,Assinatura do termo pela diretoria,2026-03-25T21:13:36Z,2026-03-26T17:21:30Z,20.13,0.84
+1620,426895,Fernando Wellington Amaral Da Costa,426907,Assinatura de Contrato de Trabalho,2026-03-25T21:13:36Z,2026-03-30T18:05:01Z,116.86,4.87
+1620,426895,Fernando Wellington Amaral Da Costa,426908,Cadastro SIGOC - RTC,2026-03-25T21:13:36Z,2026-03-30T18:04:55Z,116.86,4.87
+1620,426895,Fernando Wellington Amaral Da Costa,449743,<p>Aguardando Matrícula (Pendente Caixa)</p>,2026-03-31T13:03:00+00:00,2026-03-31T13:03:13Z,0.0,0.0
+1620,426895,Fernando Wellington Amaral Da Costa,426909,Aprovação de RTC por parte da Caixa,2026-03-25T21:13:36Z,2026-03-30T18:04:54Z,116.86,4.87
+1620,426895,Fernando Wellington Amaral Da Costa,426910,Matrícula Gerada,2026-03-25T21:13:36Z,2026-03-30T18:04:50Z,116.85,4.87
+1620,426895,Fernando Wellington Amaral Da Costa,426911,Solicitação do certificado da máquina,2026-03-25T21:13:36Z,2026-03-30T18:04:54Z,116.86,4.87
+1620,426895,Fernando Wellington Amaral Da Costa,426912,Configuração de MFA (AI/R),2026-03-25T21:13:36Z,2026-03-30T18:04:52Z,116.85,4.87
+1620,426870,Renan de Souza Costa,426872,Onboarding Realizado,2026-03-25T20:54:29Z,2026-03-25T20:57:37Z,0.05,0.0
+1620,426870,Renan de Souza Costa,426873,Acesso ao Learning Concedido,2026-03-25T20:54:29Z,2026-03-25T20:57:37Z,0.05,0.0
+1620,426870,Renan de Souza Costa,426874,Cursos Concluidos,2026-03-25T20:54:29Z,2026-03-25T20:57:38Z,0.05,0.0
+1620,426870,Renan de Souza Costa,426875,Voucher para certificação solicitado,2026-03-25T20:54:29Z,2026-03-25T21:07:16Z,0.21,0.01
+1620,426870,Renan de Souza Costa,426876,<p>Voucher de certificação recebido pela pessoa</p>,2026-03-25T20:54:29Z,2026-03-25T21:07:16Z,0.21,0.01
+1620,426870,Renan de Souza Costa,426878,Confecção do Termo,2026-03-25T20:54:29Z,2026-03-25T21:07:18Z,0.21,0.01
+1620,426870,Renan de Souza Costa,426879,Assinatura do termo pela pelo profissional,2026-03-25T20:54:29Z,2026-03-25T21:07:19Z,0.21,0.01
+1620,426870,Renan de Souza Costa,426880,Assinatura do termo pela POD,2026-03-25T20:54:29Z,2026-03-25T21:07:21Z,0.21,0.01
+1620,426870,Renan de Souza Costa,426881,Assinatura do termo pela diretoria,2026-03-25T20:54:29Z,2026-03-25T21:07:22Z,0.21,0.01
+1620,426870,Renan de Souza Costa,426882,Assinatura de Contrato de Trabalho,2026-03-25T20:54:29Z,2026-03-25T21:07:22Z,0.21,0.01
+1620,426870,Renan de Souza Costa,426883,Cadastro SIGOC - RTC,2026-03-25T20:54:29Z,2026-03-25T21:07:23Z,0.21,0.01
+1620,426870,Renan de Souza Costa,426884,Aprovação de RTC por parte da Caixa,2026-03-25T20:54:29Z,2026-03-25T21:07:24Z,0.22,0.01
+1620,426870,Renan de Souza Costa,449749,<p>Aguardando Matrícula (Caixa)</p>,2026-03-31T13:06:35+00:00,2026-03-31T13:06:38Z,0.0,0.0
+1620,426870,Renan de Souza Costa,426885,Matrícula Gerada,2026-03-25T20:54:29Z,2026-03-25T21:07:25Z,0.22,0.01
+1620,426870,Renan de Souza Costa,426886,Solicitação do certificado da máquina,2026-03-25T20:54:29Z,2026-03-25T21:07:28Z,0.22,0.01
+1620,426870,Renan de Souza Costa,426887,Configuração de MFA (AI/R),2026-03-25T20:54:29Z,2026-03-26T17:29:44Z,20.59,0.86
+1620,426798,DENISE BIANCHI SCALDAFERRI,426818,<p>Envio de lista de cursos para apoio à certificação</p>,2026-03-25T19:02:47+00:00,2026-04-01T20:02:00Z,168.99,7.04
+1620,426798,DENISE BIANCHI SCALDAFERRI,426799,<p>Onboarding Realizado</p>,2026-03-25T18:51:12+00:00,2026-03-25T19:04:28Z,0.22,0.01
+1620,426798,DENISE BIANCHI SCALDAFERRI,449753,"<p>Aguardando documentação de trabalho (CTPS, entre outros)</p>",2026-03-31T13:08:35+00:00,2026-04-01T20:01:53Z,30.89,1.29
+1620,426798,DENISE BIANCHI SCALDAFERRI,426800,<p>Acesso do Learning Concedido</p>,2026-03-25T18:51:30+00:00,2026-03-25T19:04:28Z,0.22,0.01
+1620,426798,DENISE BIANCHI SCALDAFERRI,426801,<p>Cursos Concluidos</p>,2026-03-25T18:51:36+00:00,2026-03-25T19:04:29Z,0.21,0.01
+1620,426798,DENISE BIANCHI SCALDAFERRI,426802,<p>Voucher da certificação solicitado</p>,2026-03-25T18:55:04+00:00,2026-03-25T19:04:30Z,0.16,0.01
+1620,426798,DENISE BIANCHI SCALDAFERRI,426803,<p>Voucher da certificação recebido</p>,2026-03-25T18:55:12+00:00,2026-03-25T19:04:31Z,0.16,0.01
+1620,426798,DENISE BIANCHI SCALDAFERRI,426804,<p>Conclusão da Certificação <span>FBB100</span></p>,2026-03-25T18:55:51+00:00,2026-04-01T20:01:49Z,169.1,7.05
+1620,426798,DENISE BIANCHI SCALDAFERRI,426805,<p>Confecção do Termo</p>,2026-03-25T18:56:47+00:00,2026-03-25T19:04:34Z,0.13,0.01
+1620,426798,DENISE BIANCHI SCALDAFERRI,426806,<p>Assinatura do Termo por parte do profissional</p>,2026-03-25T18:56:57+00:00,2026-04-01T14:30:37Z,163.56,6.82
+1620,426798,DENISE BIANCHI SCALDAFERRI,426807,<p>Assinatura do termo por parte da POD</p>,2026-03-25T18:57:05+00:00,2026-04-01T14:30:37Z,163.56,6.82
+1620,426798,DENISE BIANCHI SCALDAFERRI,426808,<p>Assinatura do termo por parte da diretoria</p>,2026-03-25T18:57:13+00:00,2026-04-01T14:30:38Z,163.56,6.82
+1620,426798,DENISE BIANCHI SCALDAFERRI,426809,<p>Assinatura de Contrato de Trabalho</p>,2026-03-25T18:57:29+00:00,2026-04-01T14:30:39Z,163.55,6.81
+1620,426798,DENISE BIANCHI SCALDAFERRI,426810,<p>Cadastro SIGOC - RTC</p>,2026-03-25T18:57:38+00:00,2026-04-01T14:30:41Z,163.55,6.81
+1620,426798,DENISE BIANCHI SCALDAFERRI,449754,<p>Aguardando Matrícula (Caixa)</p>,2026-03-31T13:08:55+00:00,2026-04-01T14:30:45Z,25.36,1.06
+1620,426798,DENISE BIANCHI SCALDAFERRI,426812,<p>Matrícula Gerada</p>,2026-03-25T18:58:03+00:00,2026-04-02T14:54:31Z,187.94,7.83

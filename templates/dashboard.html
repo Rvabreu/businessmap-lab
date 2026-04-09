@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Businessmap Lab{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="section">
+        <h2>Bem-vindo ao Businessmap Lab! 🎯</h2>
+        <p>Este é um laboratório para integração com a API do Businessmap, permitindo ler e alterar informações com automações inteligentes.</p>
+    </div>
+
+    <div class="tools-grid">
+        <div class="tool-card" onclick="window.location.href='/automation'" title="Automações Úteis" style="cursor: pointer;">
+            <div class="tool-card-category">Automações</div>
+            <div class="tool-card-body">
+                <div class="tool-card-title">
+                    <span class="tool-icon-inline">⚙️</span>
+                    <h3>Automações Úteis</h3>
+                </div>
+                <p class="tool-description">Suite de automações para normalizar, renomear, mover boards e gerenciar workspaces de forma eficiente.</p>
+                <div class="tool-status-tag">🚧 Em construção</div>
+            </div>
+            <div class="tool-card-footer">
+                <button class="btn btn-primary" onclick="event.stopPropagation(); window.location.href='/automation'">Acessar Ferramenta</button>
+            </div>
+        </div>
+
+        <div class="tool-card" onclick="window.location.href='/card-types'" title="Tipos de Card do Businessmap" style="cursor: pointer;">
+            <div class="tool-card-category">Consulta de Dados</div>
+            <div class="tool-card-body">
+                <div class="tool-card-title">
+                    <span class="tool-icon-inline">📋</span>
+                    <h3>Tipos de Card</h3>
+                </div>
+                <p class="tool-description">Lista completa de todos os tipos de card disponíveis, ordenados alfabeticamente.</p>
+                <div class="tool-status-tag">✅ Disponível</div>
+            </div>
+            <div class="tool-card-footer">
+                <button class="btn btn-primary" onclick="event.stopPropagation(); window.location.href='/card-types'">Acessar Ferramenta</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.tool-card-footer {
+   display: flex !important;
+   padding: 1rem;
+   border-top: 1px solid var(--border-light);
+   gap: 0.75rem;
+}
+
+.tool-card-footer .btn {
+   flex: 1;
+}
+</style>
+{% endblock %}
